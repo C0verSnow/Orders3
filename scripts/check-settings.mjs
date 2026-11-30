@@ -253,7 +253,7 @@ async function checkInteractions(browser, base, output) {
   await page.unroute('**/api/activity');
   await page.route('**/api/activity', route => route.abort('aborted'));
   await page.reload();
-  await page.getByText('Request timed out or was aborted. Retrying…', { exact: true }).waitFor();
+  await page.getByText('Connection interrupted. Lists may be out of date', { exact: true }).waitFor();
   assert.equal(await page.getByText('Fetch is aborted').count(), 0, 'raw browser abort text must not leak to the UI');
   await page.close();
 }
