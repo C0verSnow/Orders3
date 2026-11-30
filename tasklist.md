@@ -4,6 +4,9 @@
 - [1793773244] 完成 issue #53：恢复 Workspace 导航及主题、语言按钮修改前的样子，其他功能保持不变；提交 PR 等待 review，并在验证后关闭 issue。
 
 ## 做完：
+- [1796014038] PR #58（提交 7e61789）远端 CI 16 项检查全部通过（含浏览器回归、Windows 与 Linux 双架构构建及 Docker 打包）；未运行本地编译或测试，仅执行静态/差异检查。准备合并 PR #58 并关闭 issue #57。
+- [1796012990] 已 SSH 检查 192.168.1.245：`orders-dashboard` 容器健康运行 2 周，`/api/activity` 与 `/api/status` 响应正常。查明 `Fetch is aborted` 源于 `apps/web/src/app.tsx` 的 `activity` 轮询未透传 Query `signal`、3 秒超时过短且 `retry: false`，以及 `apps/web/src/services/api.ts` 未区分取消与超时/浏览器中断。
+- [1796012990] 已完成 `api.ts`、`app.tsx`、`messages.ts` 修复、浏览器回归测试 `scripts/check-settings.mjs` 及说明文档 `docs/issue-57-activity-abort.md`。
 - [1794235785] 已按用户要求依次合并 PR #55 和 #56 到 main：合并提交分别为 787e39ab4f89e7c6291cf1cf09a5f8fb16cc3de4 和 0deb3a11dd84ca435ec5a670498a42a8a8a6d4e1。两项内容均已包含在 main，本地 main 已快进同步；仅任务记录冲突，保留双方内容后解决。
 - [1794235785] 业务源码的原完整远端验证均通过，本次没有运行本地编译、构建或测试；main 合并已触发现有远端验证与自动发布/部署流程，结果以运行状态为准。本次只核对 GitHub PR、CI 和差异，未检索外部同类项目。
 - [1794235642] 用户明确授权合并 C0verSnow/Orders3 PR #55 和 #56。已同步远端，确认两个 PR 可合并、相互无冲突；源码的完整远端 CI 42625578604 与 42627460546 均为 success，后续仅改文档。按 #55、#56 顺序合并；不运行本地编译或构建。
