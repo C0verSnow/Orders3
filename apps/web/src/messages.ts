@@ -96,6 +96,8 @@ export const english: Record<string, string> = {
   '连接暂时中断，当前列表可能不是最新数据': 'Connection interrupted. Lists may be out of date',
   '无法确认当前阻断状态，请重新读取状态。': 'Unable to confirm blocked requests. Reload status.',
   重新读取状态: 'Reload status',
+  '连接超时或请求被中断，正在重试': 'Request timed out or was aborted. Retrying…',
+  服务返回格式异常: 'Invalid response format from server',
   '自动交易已暂停：有': 'Trading paused:',
   笔请求结果需要核对: 'requests need review',
   '请先在 Gate查看真实订单与成交，确认后到“运行状态”处理。系统不会自动重发这些请求。':

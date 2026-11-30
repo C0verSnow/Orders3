@@ -29,7 +29,7 @@ import type {
   EntryEvent,
 } from '../../../packages/shared/types.ts';
 import { two } from '../../../packages/decimal/index.ts';
-import { api, post } from './services/api';
+import { ApiError, api, post } from './services/api';
 import { DataTable } from './components/data-table';
 import { AnimatedValue, Stagger, MotionList, ScrollFade, TwoToneTitle } from './components/motion';
 import { Navigation } from './components/navigation';
@@ -204,9 +204,10 @@ function Workspace({ themeState }: { themeState: ReturnType<typeof useTheme> }) 
   });
   const activity = useQuery({
     queryKey: ['activity'],
-    queryFn: () => api<ActivitySnapshot>('/api/activity', { signal: AbortSignal.timeout(3000) }),
+    queryFn: ({ signal }) => api<ActivitySnapshot>('/api/activity', { signal, timeoutMs: 8000 }),
     refetchInterval: 600,
-    retry: false,
+    retry: (failureCount, error) => !(error instanceof ApiError && error.status >= 400) && failureCount < 2,
+    retryDelay: 300,
   });
   const pending = useQuery({
     queryKey: ['pending'],

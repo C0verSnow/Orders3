@@ -240,5 +240,20 @@ async function checkInteractions(browser, base, output) {
   await page.waitForFunction(() => [...document.querySelectorAll('button')].some(el => el.textContent.includes('Reload status') && el.dataset.feedback === 'error'));
   assert.equal(await reloadStatus.getAttribute('data-feedback'), 'error', 'status reload cannot report success when a real query fails');
   await page.getByText('reload status unavailable', { exact: true }).waitFor();
+  await page.unroute('**/api/activity');
+  let activityAborts = 0;
+  await page.route('**/api/activity', route => {
+    activityAborts++;
+    if (activityAborts === 1) return route.abort('aborted');
+    return route.continue();
+  });
+  await page.reload();
+  await page.getByText('Server connected', { exact: true }).waitFor();
+  assert.equal(await page.getByText('Connection interrupted. Lists may be out of date').count(), 0, 'single transient abort must retry silently');
+  await page.unroute('**/api/activity');
+  await page.route('**/api/activity', route => route.abort('aborted'));
+  await page.reload();
+  await page.getByText('Request timed out or was aborted. Retrying…', { exact: true }).waitFor();
+  assert.equal(await page.getByText('Fetch is aborted').count(), 0, 'raw browser abort text must not leak to the UI');
   await page.close();
 }
