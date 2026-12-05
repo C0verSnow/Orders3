@@ -6,6 +6,7 @@ import { Gate, TRAIL, businessSuccess } from '../exchange/gate.ts';
 import { object, text } from '../exchange/http.ts';
 import { syncEntries } from './entry-history.ts';
 import { AppError, safeError } from '../utils/errors.ts';
+import { contractName } from './source-parser.ts';
 
 export type TradingAuthorization = { kind: 'source-cleanup' } | { kind: 'manual' } | { kind: 'maintenance'; runId: string; assertAllowed: () => void } | { kind: 'scheduled'; runId: string; assertAllowed: () => void };
 function checkAuthorization(storage: Storage, authorization?: TradingAuthorization) {
@@ -73,10 +74,23 @@ async function reconcile(gate: Gate, storage: Storage, desired: Desired[], trail
     entry.activation_price = executionPrice(entry.activation_price, entry.amount, rule, requireStep(steps, entry.contract));
     entry.amount = integer(entry.amount);
   }
-  const { retained, candidates, results } = matchOrders(desired, trailing, false);
+  const cleanupOnly = authorization.kind === 'source-cleanup';
+  // When opening with >= 1 open position, only allow same-symbol repeat openings;
+  // different-symbol opening signals are skipped and their pending opening orders are stopped.
+  const heldContracts = new Set<string>();
+  if (!cleanupOnly && desired.length) {
+    for (const row of await gate.positions()) heldContracts.add(contractName(row.contract));
+  }
+  const allowedDesired: Desired[] = [], blockedResults: Execution[] = [];
+  for (const entry of desired) {
+    if (heldContracts.size > 0 && !heldContracts.has(entry.contract)) {
+      blockedResults.push({ action: 'skipped', contract: entry.contract, message: '已有持仓，跳过不同币种开仓' });
+    } else allowedDesired.push(entry);
+  }
+  const { retained, candidates, results } = matchOrders(allowedDesired, trailing, false);
+  results.push(...blockedResults);
   const stops = trailing.map((row, index) => ({ row, index })).filter(({ row, index }) => !retained.has(index) && !row.reduce_only && row.original_status === 1);
   for (const { row } of stops) if (!/^[1-9]\d*$/.test(row.id) || BigInt(row.id) > 9223372036854775807n) throw new AppError('旧订单 ID 无效');
-  const cleanupOnly = authorization.kind === 'source-cleanup';
   if (!cleanupOnly && candidates.length) await syncEntries(gate, storage);
   if ((stops.length || (!cleanupOnly && candidates.length)) && storage.intents().length) throw new AppError('存在结果未知的交易，请先核对 Gate，自动交易已暂停', 409);
   for (const { row, index } of stops) {

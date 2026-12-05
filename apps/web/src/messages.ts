@@ -401,6 +401,7 @@ export const english: Record<string, string> = {
   缺少开仓授权: 'Missing entry authorisation',
   自动开仓执行记录无效: 'Invalid automatic entry execution record',
   '参数未变化，保留有效追踪单': 'Parameters unchanged; valid trailing order retained',
+  '已有持仓，跳过不同币种开仓': 'Open position exists; skipped opening for different symbol',
   '存在结果未知的交易，已禁止自动重试。请先核对 Gate 并在运行状态中处理':
     'A trade has an unknown result. Automatic retry is blocked. Check Gate and review it in Activity first',
   '{0} 缺少有效 Supabase orders.order_price_round，已停止整批交易':

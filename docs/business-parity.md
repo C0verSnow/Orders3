@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | 来源抓取 | fetchSourceRecords / parseSupabaseOrders | exchange/supabase、source-parser | 直接 orders，短页继续，总数变动/重复页失败，显式 null 空订单，全部校验后事务保存 |
 | 合约参数 | contractParameters | Gate.contract | 真实合约名、乘数、tick，新增最小/最大张数边界 |
-| 开仓 | createTrailingOrders | trading.openOrders/reconcile | 保留有符号量/价格匹配；状态 1 可停，2 保留；reduce_only=false；原固定参数 |
+| 开仓 | createTrailingOrders | trading.openOrders/reconcile | 保留有符号量/价格匹配；状态 1 可停，2 保留；reduce_only=false；原固定参数；已有持仓时仅允许同币种开仓并撤销不同币种状态 1 开仓单 |
 | 持仓与平仓 | issue #43 恢复历史策略 | positions.syncPositions、closing.closeOrders | 每分钟及手动只读；每 10 分钟独立同步成交、补齐保证金、维护只减仓追踪单；已激活单阻止同方向补单 |
 | 成交历史 | syncEntryHistory | entry-history.syncEntries | 七天完整回看分页、独立成交身份去重、最新方向保存观察保证金、原子水位 |
 | 7 天限制 | hasRecentEntry | Storage.recentEntry | 同合约同方向含 7 天边界；最多 100 条；加仓重新计时 |
